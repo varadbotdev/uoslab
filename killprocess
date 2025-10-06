@@ -1,0 +1,30 @@
+sende
+#include <signal.h>
+#include <unistd.h>
+int main() {
+    kill(12345, SIGUSR1); // replace 12345 with receiver PID
+}
+
+receiver
+#include <signal.h>
+#include <unistd.h>
+void h(int s) { write(1, "Got signal\n", 11); }
+int main() {
+    signal(SIGUSR1, h);
+    pause();
+}
+
+
+relatedprocess
+#include <signal.h>
+#include <unistd.h>
+void h(int s) { write(1, "Child got signal\n", 17); }
+int main() {
+    if (!fork()) {
+        signal(SIGUSR1, h);
+        pause();
+    } else {
+        sleep(1);
+        kill(getpid()+1, SIGUSR1); // approximate; better: store child PID
+    }
+}
